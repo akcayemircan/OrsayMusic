@@ -1,0 +1,482 @@
+/* OrsayMusic — 1280x720 sabit sahne, eski WebKit güvenli (flex/calc yok) */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b0e14;
+  overflow: hidden;
+  font-family: Helvetica, Arial, sans-serif;
+  color: #e8ecf3;
+}
+
+/* kenarlıklar genişliğe dahil — 5 sütun 224+16=240 x 5 = 1200 <= 1204 */
+#stage * {
+  box-sizing: border-box;
+}
+
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  background: #0b0e14;
+  overflow: hidden;
+}
+
+/* ---------- üst çubuk ---------- */
+
+#topbar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 72px;
+  background: #10141c;
+  border-bottom: 1px solid #232b3a;
+}
+
+#logo {
+  position: absolute;
+  left: 40px;
+  top: 18px;
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+#logo .lm {
+  color: #ffd24d;
+}
+
+#clock {
+  position: absolute;
+  right: 300px;
+  top: 22px;
+  font-size: 24px;
+  color: #93a0b4;
+}
+
+.langbtn {
+  position: absolute;
+  top: 18px;
+  width: 96px;
+  height: 38px;
+  line-height: 38px;
+  text-align: center;
+  font-size: 19px;
+  color: #93a0b4;
+  border: 1px solid #2a3140;
+  background: #10141c;
+  cursor: pointer;
+}
+
+#langTr { right: 192px; }
+#langEn { right: 88px; }
+
+.langbtn.on {
+  color: #0b0e14;
+  background: #ffd24d;
+  border-color: #ffd24d;
+  font-weight: bold;
+}
+
+#searchBtn {
+  position: absolute;
+  right: 24px;
+  top: 16px;
+  width: 46px;
+  height: 42px;
+  line-height: 42px;
+  text-align: center;
+  font-size: 22px;
+  color: #e8ecf3;
+  border: 1px solid #2a3140;
+  background: #10141c;
+  cursor: pointer;
+}
+
+/* ---------- ana görünümler ---------- */
+
+.view {
+  position: absolute;
+  left: 0;
+  top: 72px;
+  width: 1280px;
+  height: 596px;
+  display: none;
+}
+
+.gridinfo {
+  position: absolute;
+  left: 40px;
+  top: 14px;
+  width: 1200px;
+  height: 26px;
+  font-size: 18px;
+  color: #93a0b4;
+}
+
+.gridwrap {
+  position: absolute;
+  left: 40px;
+  top: 48px;
+  width: 1204px;
+  height: 520px;
+  overflow: hidden;
+}
+
+.gridscroll {
+  position: relative;
+  width: 1204px;
+  height: 520px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.card {
+  position: relative;
+  float: left;
+  width: 224px;
+  height: 196px;
+  margin-right: 16px;
+  margin-bottom: 14px;
+  background: #151a23;
+  border: 2px solid #1d2432;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.card.focused {
+  border-color: #ffd24d;
+  background: #1a2130;
+}
+
+.card-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 220px;
+  height: 124px;
+  border: 0;
+  background: #0b0e14;
+}
+
+.card-title {
+  position: absolute;
+  left: 8px;
+  top: 128px;
+  width: 204px;
+  height: 40px;
+  font-size: 16px;
+  line-height: 20px;
+  color: #e8ecf3;
+  overflow: hidden;
+}
+
+.card-artist {
+  position: absolute;
+  left: 8px;
+  top: 168px;
+  width: 204px;
+  height: 20px;
+  font-size: 14px;
+  color: #93a0b4;
+  overflow: hidden;
+}
+
+/* ---------- arama ---------- */
+
+#query {
+  position: absolute;
+  left: 40px;
+  top: 12px;
+  width: 900px;
+  height: 34px;
+  line-height: 34px;
+  font-size: 22px;
+  color: #ffd24d;
+  border-bottom: 1px solid #2a3140;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#searchInfo {
+  position: absolute;
+  right: 40px;
+  top: 16px;
+  width: 300px;
+  height: 26px;
+  text-align: right;
+  font-size: 17px;
+  color: #93a0b4;
+}
+
+#kb {
+  position: absolute;
+  left: 40px;
+  top: 56px;
+  width: 1200px;
+}
+
+.kb-row {
+  position: relative;
+  width: 1200px;
+  height: 46px;
+  margin-bottom: 8px;
+}
+
+.kb-key {
+  position: absolute;
+  top: 0;
+  width: 50px;
+  height: 42px;
+  line-height: 42px;
+  text-align: center;
+  font-size: 19px;
+  color: #e8ecf3;
+  background: #151a23;
+  border: 1px solid #2a3140;
+  cursor: pointer;
+}
+
+.kb-key.kb-wide {
+  width: 118px;
+  font-size: 16px;
+}
+
+.kb-key.focused {
+  background: #ffd24d;
+  color: #0b0e14;
+  border-color: #ffd24d;
+  font-weight: bold;
+}
+
+#searchResults {
+  position: absolute;
+  left: 40px;
+  top: 332px;
+  width: 1204px;
+  height: 250px;
+  overflow: hidden;
+}
+
+#searchScroll {
+  position: relative;
+  width: 1204px;
+  height: 250px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+#searchGrid {
+  position: relative;
+  width: 1204px;
+}
+
+/* ---------- oynatıcı ---------- */
+
+#player {
+  background: #0b0e14;
+}
+
+#pcover {
+  position: absolute;
+  left: 80px;
+  top: 120px;
+  width: 480px;
+  height: 270px;
+  border: 1px solid #232b3a;
+  background: #000;
+}
+
+#pmeta {
+  position: absolute;
+  left: 620px;
+  top: 130px;
+  width: 560px;
+}
+
+#ptitle {
+  position: relative;
+  width: 560px;
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 38px;
+  color: #e8ecf3;
+  max-height: 76px;
+  overflow: hidden;
+}
+
+#partist {
+  position: relative;
+  width: 560px;
+  margin-top: 10px;
+  font-size: 21px;
+  color: #93a0b4;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#pinfo {
+  position: relative;
+  width: 560px;
+  margin-top: 8px;
+  height: 24px;
+  font-size: 17px;
+  color: #ffd24d;
+  overflow: hidden;
+}
+
+#pbar {
+  position: relative;
+  margin-top: 22px;
+  width: 560px;
+  height: 10px;
+  background: #232b3a;
+  cursor: pointer;
+}
+
+#pbuf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0%;
+  height: 10px;
+  background: #3a4256;
+}
+
+#pcur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0%;
+  height: 10px;
+  background: #ffd24d;
+}
+
+#ptimes {
+  position: relative;
+  margin-top: 8px;
+  width: 560px;
+  height: 22px;
+  font-size: 16px;
+  color: #93a0b4;
+}
+
+#pdur {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+#pbtns {
+  position: relative;
+  margin-top: 18px;
+  width: 560px;
+  height: 52px;
+}
+
+.pbtn {
+  position: absolute;
+  top: 0;
+  height: 48px;
+  line-height: 48px;
+  text-align: center;
+  font-size: 19px;
+  color: #e8ecf3;
+  background: #151a23;
+  border: 1px solid #2a3140;
+  cursor: pointer;
+}
+
+#pPrev { left: 0; width: 110px; }
+#pPlay { left: 124px; width: 140px; font-weight: bold; }
+#pNext { left: 278px; width: 110px; }
+#pClose { left: 408px; width: 152px; }
+
+#pcover-art {
+  position: absolute;
+  left: 80px;
+  top: 400px;
+  width: 480px;
+  text-align: center;
+  font-size: 16px;
+  color: #6d7889;
+}
+
+/* ---------- alt yardım çizgisi ---------- */
+
+#footHelp {
+  position: absolute;
+  left: 40px;
+  top: 690px;
+  width: 1200px;
+  height: 24px;
+  font-size: 16px;
+  color: #6d7889;
+}
+
+/* ---------- toast ---------- */
+
+#toast {
+  position: absolute;
+  left: 340px;
+  top: 84px;
+  width: 600px;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  font-size: 18px;
+  color: #0b0e14;
+  background: #ffd24d;
+  display: none;
+}
+
+/* ---------- yardım katmanı ---------- */
+
+#help {
+  position: absolute;
+  left: 240px;
+  top: 120px;
+  width: 800px;
+  height: 460px;
+  background: #151a23;
+  border: 2px solid #ffd24d;
+  padding: 30px 40px;
+  font-size: 19px;
+  line-height: 30px;
+  color: #e8ecf3;
+  display: none;
+}
+
+#help h2 {
+  margin: 0 0 14px 0;
+  font-size: 24px;
+  color: #ffd24d;
+}
+
+#helpClose {
+  position: absolute;
+  right: 30px;
+  bottom: 24px;
+  width: 120px;
+  height: 42px;
+  line-height: 42px;
+  text-align: center;
+  background: #ffd24d;
+  color: #0b0e14;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* widget: SEF nesnesi görünmez */
+#pluginPlayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}

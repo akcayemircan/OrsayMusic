@@ -1,0 +1,87 @@
+================================================================
+ ORSAYMUSIC v1.0 — KURULUM VE KULLANIM REHBERİ
+================================================================
+
+BU PROJE NEDİR?
+----------------------------------------------------------------
+OrsayTube'un müzik versiyonu. Farkı: telefon sunucusu YOK —
+sunucu Cloudflare'de sabit bir adreste çalışır. TV widget'ı da
+site de aynı adrese bağlanır; telefonun açık olması gerekmez.
+
+   · Öneriler: Türkçe / English dil seçimi → o dile ait hitler
+   · Arama    : ekranda klavye (Türkçe karakterli) veya kumandayla
+   · Dinleme  : şarkı bitince sıradaki otomatik açılır
+
+
+A) SITE (her cihaz — en kolay yol)
+----------------------------------------------------------------
+1) Tarayıcıda OrsayMusic adresini aç:
+      https://orsaymusic.<hesabiniz>.workers.dev
+   (deploy sonrası adres terminalde yazar)
+2) Dil seçin (Türkçe / English) → öneriler gelir
+3) Bir karta tıklayın / kumandada OK → oynatıcı açılır
+4) Kumanda tuşları: OK duraklat/devam · SOL/SAĞ ±10 sn ·
+   YUKARI/AŞAĞI sonraki/önceki · GERİ listeye döner
+5) MAVİ tuş (veya sağ üst arama düğmesi): arama ekranı
+
+
+B) SAMSUNG ORSAY TV — WIDGET KURULUMU
+----------------------------------------------------------------
+Gereken: bilgisayar (aynı ağda) + TV'de "develop" hesabı.
+
+1) OrsayMusic-TV-Kurulum-Paketi-v1.0.zip'i bilgisayarda açın
+2) kurulum.py çalıştırın:
+      python3 kurulum.py
+   Ekranınıza şöyle bir satır yazar:
+      TV'de sunucu IP olarak şunu girin: 192.168.1.XX  (port: 8090)
+3) TV'de: Smart Hub → develop hesabıyla giriş → Gelişme →
+   Sunucu IP'si = ekranda yazan IP → "Kullanıcı uygulamalarını
+   senkronla"
+4) Widget TV'ye kurulur (adı: OrsayMusic). Artık bilgisayarı
+   kapatabilirsiniz — widget içerikleri doğrudan Cloudflare'deki
+   sabit sunucudan çeker.
+
+NOT — TV HTTPS UYUMU: widget, içeriği https adresinden alır.
+   TV'niz bu adresi açamazsa (çok eski modellerde TLS sürümü
+   yetersiz olabilir) bana bildirin — Cloudflare'de HTTP de açık
+   olan özel alan adı bağlama çözümünü uygularız. Site tarafı
+   (YOL A) her durumda çalışır.
+
+
+C) ANDROID TV / DİĞER TV'LER
+----------------------------------------------------------------
+Widget yalnız Samsung Orsay (2012-2013) içindir. Diğer TV'lerde
+TV tarayıcısından site adresini açmanız yeterli — arayüz kumanda
+ile kullanılmaya uygun tasarımlıdır (1280x720 sahne).
+
+
+DOĞRULAMA (30 saniye)
+----------------------------------------------------------------
+Site : açılışta 30 öneri kartı + sağ üstte saat görünüyor mu?
+Arama: "tarkan" yazıp ARA → sonuç listesi geliyor mu?
+Ses  : bir şarkı açın → alt bilgi boşalıp süre ilerliyor mu?
+TV   : widget açıldığında öneriler geliyor ve OK ile şarkı
+       başlıyor mu? (SEF oynatıcı: "Duraklat" düğmesi etiketi
+       oynatma durumunu gösterir)
+
+
+ŞARKI AÇILMIYORSA
+----------------------------------------------------------------
+1) Şarkı otomatik atlanıyorsa: kaynak o an kısıtlanmış olabilir —
+   birkaç şarkı deneyin; sorun sürüyorsa sunucu sağlaması için:
+      https://<adres>/api/health
+   ("resolveOk": true görünmeli)
+2) TV'de widget hiç açılmıyorsa: TV'nin internet bağlantısını
+   ve HTTPS uyumunu kontrol edin (yukarıdaki not).
+
+
+MİMARİ + KREDİ
+----------------------------------------------------------------
+Cloudflare Worker: statik site + API + ses/kapak vekili.
+Motor: YouTube Music arama (WEB_REMIX) + ses çözümleme
+(IOS → ANDROID_VR istemci zinciri, imzasız m4a akışları).
+Arayüz: ES5 tek dosya (site + widget aynı çekirdek), Orsay SEF
+oynatıcı desteği, Orsay tuş kodları.
+Mimari ilham: diekaiju/localtube (GPLv3).
+Motor geleneği: NewPipe Extractor (GPLv3).
+Video kardeşi: OrsayTube.

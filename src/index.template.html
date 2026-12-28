@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>OrsayMusic — TV'de müzik</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div id="topbar">
+    <div id="logo">Orsay<span class="lm">Music</span></div>
+    <div id="clock">--:--</div>
+    <div id="langTr" class="langbtn on">Türkçe</div>
+    <div id="langEn" class="langbtn">English</div>
+    <div id="searchBtn">&#9432;</div>
+  </div>
+
+  <!-- ANA: öneriler -->
+  <div id="home" class="view">
+    <div id="homeInfo" class="gridinfo">Öneriler yükleniyor…</div>
+    <div class="gridwrap">
+      <div id="homeScroll" class="gridscroll">
+        <div id="homeGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARAMA -->
+  <div id="search" class="view">
+    <div id="query">…</div>
+    <div id="searchInfo"></div>
+    <div id="kb"></div>
+    <div id="searchResults">
+      <div id="searchScroll">
+        <div id="searchGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OYNATICI -->
+  <div id="player" class="view">
+    <img id="pcover" alt="">
+    <div id="pmeta">
+      <div id="ptitle">—</div>
+      <div id="partist">—</div>
+      <div id="pinfo"></div>
+      <div id="pbar">
+        <div id="pbuf"></div>
+        <div id="pcur"></div>
+      </div>
+      <div id="ptimes"><span id="ptime">00:00</span><span id="pdur">00:00</span></div>
+      <div id="pbtns">
+        <div id="pPrev" class="pbtn">&#9664; Önceki</div>
+        <div id="pPlay" class="pbtn">Duraklat</div>
+        <div id="pNext" class="pbtn">Sonraki &#9654;</div>
+        <div id="pClose" class="pbtn">Listeye Dön</div>
+      </div>
+    </div>
+    <div id="pcover-art"></div>
+  </div>
+
+  <div id="footHelp"></div>
+  <div id="toast">.</div>
+
+  <div id="help">
+    <h2>Tuş Kılavuzu</h2>
+    <div>
+      <b>Yön tuşları</b> — listede gezinme, klavyede harf seçimi<br>
+      <b>OK</b> — şarkıyı çal / duraklat-devam et<br>
+      <b>Geri</b> — bir önceki ekran (oynatıcıdan listeye döner)<br>
+      <b>Sol / Sağ</b> (oynatıcıda) — 10 sn geri / ileri<br>
+      <b>Yukarı / Aşağı</b> (oynatıcıda) — sonraki / önceki şarkı<br>
+      <b>Mavi tuş</b> — arama ekranı<br>
+      <b>Sarı tuş</b> — bu yardım ekranı<br>
+      <b>Kırmızı tuş</b> — oynatıcıda sonraki şarkı
+    </div>
+    <div id="helpClose">Kapat</div>
+  </div>
+
+  <audio id="audio" preload="auto"></audio>
+  {{SEFOBJECT}}
+</div>
+<script>
+{{JS}}
+</script>
+</body>
+</html>
