@@ -1,0 +1,24 @@
+ORSAYMUSIC — LİSANS VE KREDİLER
+================================
+
+OrsayMusic, GPLv3 ruhuyla geliştirilmiş özgür bir yazılımdır.
+
+Krediler
+--------
+1) diekaiju/localtube  (GPLv3)
+   https://github.com/diekaiju/localtube
+   — yerel-sunucu YouTube istemcisi mimari ilhamı
+
+2) NewPipe Extractor  (GPLv3)
+   https://github.com/TeamNewPipe/NewPipeExtractor
+   — gömülü motor geleneği (OrsayTube'da kullanılan çözümleme
+   yaklaşımının temeli)
+
+3) OrsayTube
+   https://github.com/Emircan56/OrsayTube
+   — bu projenin video kardeşi; arayüz yaklaşımları ve TV
+   uyumluluk deneyimi buradan gelir.
+
+YouTube ve YouTube Music, Google Inc.'in ticari markalarıdır.
+Bu proje Google ile bağlı değildir. YouTube'a yapılan istekler
+resmi istemci davranışını taklit eden açık protokol çağrılarıdır.

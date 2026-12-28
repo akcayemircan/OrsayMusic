@@ -1,0 +1,12 @@
+{
+  "name": "orsaymusic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OrsayMusic — TV'de ve tarayıcıda müzik: dil bazlı öneriler, arama, dinleme. Cloudflare Worker sunucu + Samsung Orsay widget.",
+  "scripts": {
+    "build": "node derle/build_site.js && python3 derle/make_icons.py && python3 derle/build_widget.py",
+    "dev": "node test/server.js 8787",
+    "deploy": "wrangler deploy",
+    "test": "node test/engine_test.js"
+  }
+}

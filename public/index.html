@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>OrsayMusic — TV'de müzik</title>
+<style>
+/* OrsayMusic — 1280x720 sabit sahne, eski WebKit güvenli (flex/calc yok) */
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b0e14;
+  overflow: hidden;
+  font-family: Helvetica, Arial, sans-serif;
+  color: #e8ecf3;
+}
+
+/* kenarlıklar genişliğe dahil — 5 sütun 224+16=240 x 5 = 1200 <= 1204 */
+#stage * {
+  box-sizing: border-box;
+}
+
+#stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  background: #0b0e14;
+  overflow: hidden;
+}
+
+/* ---------- üst çubuk ---------- */
+
+#topbar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 72px;
+  background: #10141c;
+  border-bottom: 1px solid #232b3a;
+}
+
+#logo {
+  position: absolute;
+  left: 40px;
+  top: 18px;
+  font-size: 30px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+#logo .lm {
+  color: #ffd24d;
+}
+
+#clock {
+  position: absolute;
+  right: 300px;
+  top: 22px;
+  font-size: 24px;
+  color: #93a0b4;
+}
+
+.langbtn {
+  position: absolute;
+  top: 18px;
+  width: 96px;
+  height: 38px;
+  line-height: 38px;
+  text-align: center;
+  font-size: 19px;
+  color: #93a0b4;
+  border: 1px solid #2a3140;
+  background: #10141c;
+  cursor: pointer;
+}
+
+#langTr { right: 192px; }
+#langEn { right: 88px; }
+
+.langbtn.on {
+  color: #0b0e14;
+  background: #ffd24d;
+  border-color: #ffd24d;
+  font-weight: bold;
+}
+
+#searchBtn {
+  position: absolute;
+  right: 24px;
+  top: 16px;
+  width: 46px;
+  height: 42px;
+  line-height: 42px;
+  text-align: center;
+  font-size: 22px;
+  color: #e8ecf3;
+  border: 1px solid #2a3140;
+  background: #10141c;
+  cursor: pointer;
+}
+
+/* ---------- ana görünümler ---------- */
+
+.view {
+  position: absolute;
+  left: 0;
+  top: 72px;
+  width: 1280px;
+  height: 596px;
+  display: none;
+}
+
+.gridinfo {
+  position: absolute;
+  left: 40px;
+  top: 14px;
+  width: 1200px;
+  height: 26px;
+  font-size: 18px;
+  color: #93a0b4;
+}
+
+.gridwrap {
+  position: absolute;
+  left: 40px;
+  top: 48px;
+  width: 1204px;
+  height: 520px;
+  overflow: hidden;
+}
+
+.gridscroll {
+  position: relative;
+  width: 1204px;
+  height: 520px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.card {
+  position: relative;
+  float: left;
+  width: 224px;
+  height: 196px;
+  margin-right: 16px;
+  margin-bottom: 14px;
+  background: #151a23;
+  border: 2px solid #1d2432;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.card.focused {
+  border-color: #ffd24d;
+  background: #1a2130;
+}
+
+.card-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 220px;
+  height: 124px;
+  border: 0;
+  background: #0b0e14;
+}
+
+.card-title {
+  position: absolute;
+  left: 8px;
+  top: 128px;
+  width: 204px;
+  height: 40px;
+  font-size: 16px;
+  line-height: 20px;
+  color: #e8ecf3;
+  overflow: hidden;
+}
+
+.card-artist {
+  position: absolute;
+  left: 8px;
+  top: 168px;
+  width: 204px;
+  height: 20px;
+  font-size: 14px;
+  color: #93a0b4;
+  overflow: hidden;
+}
+
+/* ---------- arama ---------- */
+
+#query {
+  position: absolute;
+  left: 40px;
+  top: 12px;
+  width: 900px;
+  height: 34px;
+  line-height: 34px;
+  font-size: 22px;
+  color: #ffd24d;
+  border-bottom: 1px solid #2a3140;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#searchInfo {
+  position: absolute;
+  right: 40px;
+  top: 16px;
+  width: 300px;
+  height: 26px;
+  text-align: right;
+  font-size: 17px;
+  color: #93a0b4;
+}
+
+#kb {
+  position: absolute;
+  left: 40px;
+  top: 56px;
+  width: 1200px;
+}
+
+.kb-row {
+  position: relative;
+  width: 1200px;
+  height: 46px;
+  margin-bottom: 8px;
+}
+
+.kb-key {
+  position: absolute;
+  top: 0;
+  width: 50px;
+  height: 42px;
+  line-height: 42px;
+  text-align: center;
+  font-size: 19px;
+  color: #e8ecf3;
+  background: #151a23;
+  border: 1px solid #2a3140;
+  cursor: pointer;
+}
+
+.kb-key.kb-wide {
+  width: 118px;
+  font-size: 16px;
+}
+
+.kb-key.focused {
+  background: #ffd24d;
+  color: #0b0e14;
+  border-color: #ffd24d;
+  font-weight: bold;
+}
+
+#searchResults {
+  position: absolute;
+  left: 40px;
+  top: 332px;
+  width: 1204px;
+  height: 250px;
+  overflow: hidden;
+}
+
+#searchScroll {
+  position: relative;
+  width: 1204px;
+  height: 250px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+#searchGrid {
+  position: relative;
+  width: 1204px;
+}
+
+/* ---------- oynatıcı ---------- */
+
+#player {
+  background: #0b0e14;
+}
+
+#pcover {
+  position: absolute;
+  left: 80px;
+  top: 120px;
+  width: 480px;
+  height: 270px;
+  border: 1px solid #232b3a;
+  background: #000;
+}
+
+#pmeta {
+  position: absolute;
+  left: 620px;
+  top: 130px;
+  width: 560px;
+}
+
+#ptitle {
+  position: relative;
+  width: 560px;
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 38px;
+  color: #e8ecf3;
+  max-height: 76px;
+  overflow: hidden;
+}
+
+#partist {
+  position: relative;
+  width: 560px;
+  margin-top: 10px;
+  font-size: 21px;
+  color: #93a0b4;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#pinfo {
+  position: relative;
+  width: 560px;
+  margin-top: 8px;
+  height: 24px;
+  font-size: 17px;
+  color: #ffd24d;
+  overflow: hidden;
+}
+
+#pbar {
+  position: relative;
+  margin-top: 22px;
+  width: 560px;
+  height: 10px;
+  background: #232b3a;
+  cursor: pointer;
+}
+
+#pbuf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0%;
+  height: 10px;
+  background: #3a4256;
+}
+
+#pcur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0%;
+  height: 10px;
+  background: #ffd24d;
+}
+
+#ptimes {
+  position: relative;
+  margin-top: 8px;
+  width: 560px;
+  height: 22px;
+  font-size: 16px;
+  color: #93a0b4;
+}
+
+#pdur {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+#pbtns {
+  position: relative;
+  margin-top: 18px;
+  width: 560px;
+  height: 52px;
+}
+
+.pbtn {
+  position: absolute;
+  top: 0;
+  height: 48px;
+  line-height: 48px;
+  text-align: center;
+  font-size: 19px;
+  color: #e8ecf3;
+  background: #151a23;
+  border: 1px solid #2a3140;
+  cursor: pointer;
+}
+
+#pPrev { left: 0; width: 110px; }
+#pPlay { left: 124px; width: 140px; font-weight: bold; }
+#pNext { left: 278px; width: 110px; }
+#pClose { left: 408px; width: 152px; }
+
+#pcover-art {
+  position: absolute;
+  left: 80px;
+  top: 400px;
+  width: 480px;
+  text-align: center;
+  font-size: 16px;
+  color: #6d7889;
+}
+
+/* ---------- alt yardım çizgisi ---------- */
+
+#footHelp {
+  position: absolute;
+  left: 40px;
+  top: 690px;
+  width: 1200px;
+  height: 24px;
+  font-size: 16px;
+  color: #6d7889;
+}
+
+/* ---------- toast ---------- */
+
+#toast {
+  position: absolute;
+  left: 340px;
+  top: 84px;
+  width: 600px;
+  height: 40px;
+  line-height: 40px;
+  text-align: center;
+  font-size: 18px;
+  color: #0b0e14;
+  background: #ffd24d;
+  display: none;
+}
+
+/* ---------- yardım katmanı ---------- */
+
+#help {
+  position: absolute;
+  left: 240px;
+  top: 120px;
+  width: 800px;
+  height: 460px;
+  background: #151a23;
+  border: 2px solid #ffd24d;
+  padding: 30px 40px;
+  font-size: 19px;
+  line-height: 30px;
+  color: #e8ecf3;
+  display: none;
+}
+
+#help h2 {
+  margin: 0 0 14px 0;
+  font-size: 24px;
+  color: #ffd24d;
+}
+
+#helpClose {
+  position: absolute;
+  right: 30px;
+  bottom: 24px;
+  width: 120px;
+  height: 42px;
+  line-height: 42px;
+  text-align: center;
+  background: #ffd24d;
+  color: #0b0e14;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* widget: SEF nesnesi görünmez */
+#pluginPlayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div id="topbar">
+    <div id="logo">Orsay<span class="lm">Music</span></div>
+    <div id="clock">--:--</div>
+    <div id="langTr" class="langbtn on">Türkçe</div>
+    <div id="langEn" class="langbtn">English</div>
+    <div id="searchBtn">&#9432;</div>
+  </div>
+
+  <!-- ANA: öneriler -->
+  <div id="home" class="view">
+    <div id="homeInfo" class="gridinfo">Öneriler yükleniyor…</div>
+    <div class="gridwrap">
+      <div id="homeScroll" class="gridscroll">
+        <div id="homeGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARAMA -->
+  <div id="search" class="view">
+    <div id="query">…</div>
+    <div id="searchInfo"></div>
+    <div id="kb"></div>
+    <div id="searchResults">
+      <div id="searchScroll">
+        <div id="searchGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OYNATICI -->
+  <div id="player" class="view">
+    <img id="pcover" alt="">
+    <div id="pmeta">
+      <div id="ptitle">—</div>
+      <div id="partist">—</div>
+      <div id="pinfo"></div>
+      <div id="pbar">
+        <div id="pbuf"></div>
+        <div id="pcur"></div>
+      </div>
+      <div id="ptimes"><span id="ptime">00:00</span><span id="pdur">00:00</span></div>
+      <div id="pbtns">
+        <div id="pPrev" class="pbtn">&#9664; Önceki</div>
+        <div id="pPlay" class="pbtn">Duraklat</div>
+        <div id="pNext" class="pbtn">Sonraki &#9654;</div>
+        <div id="pClose" class="pbtn">Listeye Dön</div>
+      </div>
+    </div>
+    <div id="pcover-art"></div>
+  </div>
+
+  <div id="footHelp"></div>
+  <div id="toast">.</div>
+
+  <div id="help">
+    <h2>Tuş Kılavuzu</h2>
+    <div>
+      <b>Yön tuşları</b> — listede gezinme, klavyede harf seçimi<br>
+      <b>OK</b> — şarkıyı çal / duraklat-devam et<br>
+      <b>Geri</b> — bir önceki ekran (oynatıcıdan listeye döner)<br>
+      <b>Sol / Sağ</b> (oynatıcıda) — 10 sn geri / ileri<br>
+      <b>Yukarı / Aşağı</b> (oynatıcıda) — sonraki / önceki şarkı<br>
+      <b>Mavi tuş</b> — arama ekranı<br>
+      <b>Sarı tuş</b> — bu yardım ekranı<br>
+      <b>Kırmızı tuş</b> — oynatıcıda sonraki şarkı
+    </div>
+    <div id="helpClose">Kapat</div>
+  </div>
+
+  <audio id="audio" preload="auto"></audio>
+  
+</div>
+<script>
+/* OrsayMusic arayüz çekirdeği — ES5 (Orsay TV + eski tarayıcı uyumlu).
+ * PLAYER_MODE: 'audio' (site — HTML5 audio) | 'sef' (widget — SEF oynatıcı)
+ * Tüm metinler Türkçe; dil seçimi yalnız öneri/arama içeriğini etkiler.
+ */
+var PLAYER_MODE = 'audio';
+
+var S = {
+  view: 'home',          /* home | search | player */
+  lang: 'tr',
+  list: [],              /* aktif şarkı listesi (öneri veya arama) */
+  pos: -1,               /* listedeki konum */
+  focus: 0,              /* grid odak indexi */
+  kbFocus: -1,           /* ekran klavyesi odak indexi (-1 = kapalı) */
+  query: '',
+  searching: false,
+  cur: null,             /* çözümlenen şarkı {id,title,artist,duration,streams} */
+  streamIdx: 0,
+  sef: false,
+  sefPaused: false,
+  sefDurMs: 0,
+  sefPosMs: 0,
+  errs: 0,
+  ready: false
+};
+
+var COLS = 5;
+
+/* ---------------- yardımcılar ---------------- */
+
+function $(id) { return document.getElementById(id); }
+
+function show(el) { if (el) { el.style.display = 'block'; } }
+function hide(el) { if (el) { el.style.display = 'none'; } }
+
+function toast(msg, ms) {
+  var t = $('toast');
+  setText(t, msg);
+  show(t);
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { hide(t); }, ms || 2600);
+}
+
+function XHR(method, url, cb) {
+  var x = new XMLHttpRequest();
+  x.open(method, url, true);
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) { return; }
+    if (x.status === 200) {
+      try {
+        cb(200, JSON.parse(x.responseText));
+      } catch (e) { cb(500, { ok: false, error: 'Bozuk yanıt' }); }
+    } else {
+      var d = null;
+      try { d = JSON.parse(x.responseText); } catch (e2) {}
+      cb(x.status, d || { ok: false, error: 'HTTP ' + x.status });
+    }
+  };
+  x.send(null);
+}
+
+function fmtSec(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  var m = Math.floor(s / 60);
+  var r = s - m * 60;
+  return (m < 10 ? '0' + m : '' + m) + ':' + (r < 10 ? '0' + r : '' + r);
+}
+
+function absUrl(u) {
+  if (u.indexOf('http') === 0) { return u; }
+  return location.protocol + '//' + location.host + u;
+}
+
+function setText(el, txt) {
+  while (el.firstChild) { el.removeChild(el.firstChild); }
+  el.appendChild(document.createTextNode(txt));
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ---------------- ölçekleme (1280x720 sahne) ---------------- */
+
+function fitStage() {
+  var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  if (!isFinite(s) || s <= 0) { s = 1; }
+  var st = $('stage');
+  st.style.MozTransform = 'scale(' + s + ')';
+  st.style.webkitTransform = 'scale(' + s + ')';
+  st.style.OTransform = 'scale(' + s + ')';
+  st.style.msTransform = 'scale(' + s + ')';
+  st.style.transform = 'scale(' + s + ')';
+  st.style.transformOrigin = '0 0';
+}
+
+/* ---------------- görünüm geçişi ---------------- */
+
+function showView(v) {
+  S.view = v;
+  var views = ['home', 'search', 'player'];
+  for (var i = 0; i < views.length; i++) {
+    var el = $(views[i]);
+    if (views[i] === v) { show(el); } else { hide(el); }
+  }
+  if (v === 'home') {
+    setText($('footHelp'), 
+      'OK: Şarkıyı çal  ·  Geri: —  ·  Mavi: Arama  ·  Sarı: Yardım');
+  } else if (v === 'search') {
+    setText($('footHelp'), 
+      'OK: Harf seç / Şarkıyı çal  ·  Geri: Kapat  ·  Klavye: yaz  ·  Enter: Ara');
+  } else {
+    setText($('footHelp'), 
+      'OK: Duraklat / Devam  ·  ◄ ►: ±10 sn  ·  Geri: Listeye dön');
+  }
+}
+
+/* ---------------- kart grid ---------------- */
+
+function clearGrid(grid) {
+  while (grid.firstChild) { grid.removeChild(grid.firstChild); }
+}
+
+function makeCard(item, idx, onClick) {
+  var d = document.createElement('div');
+  d.className = 'card';
+  d.id = 'card-' + idx;
+
+  var img = document.createElement('img');
+  img.className = 'card-img';
+  img.src = item.thumb;
+  img.alt = '';
+  d.appendChild(img);
+
+  var t = document.createElement('div');
+  t.className = 'card-title';
+  t.appendChild(document.createTextNode(item.title));
+  d.appendChild(t);
+
+  var a = document.createElement('div');
+  a.className = 'card-artist';
+  a.appendChild(document.createTextNode(item.artist));
+  d.appendChild(a);
+
+  d.onclick = function () { onClick(idx); };
+  return d;
+}
+
+function renderGrid(grid, items, onClick) {
+  clearGrid(grid);
+  for (var i = 0; i < items.length; i++) {
+    grid.appendChild(makeCard(items[i], i, onClick));
+  }
+}
+
+function focusCard(grid, idx, scrollEl) {
+  var cards = grid.childNodes;
+  if (!cards.length) { return; }
+  if (idx < 0) { idx = 0; }
+  if (idx > cards.length - 1) { idx = cards.length - 1; }
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].className = 'card' + (i === idx ? ' focused' : '');
+  }
+  S.focus = idx;
+  var el = cards[idx];
+  /* eski WebKit güvenli kaydırma: odaklı öğe görünür alanda kalsın */
+  if (scrollEl) {
+    var top = el.offsetTop;
+    var bot = top + el.offsetHeight;
+    var view = scrollEl.scrollTop + scrollEl.clientHeight;
+    if (top < scrollEl.scrollTop + 20) { scrollEl.scrollTop = Math.max(0, top - 20); }
+    else if (bot > view - 10) { scrollEl.scrollTop = bot - scrollEl.clientHeight + 10; }
+  }
+}
+
+/* ---------------- ana sayfa: öneriler ---------------- */
+
+function loadHome() {
+  var grid = $('homeGrid');
+  clearGrid(grid);
+  var info = $('homeInfo');
+  setText(info, 'Öneriler yükleniyor…');
+
+  var seed = Math.floor(Date.now() / 21600000); /* 6 saatlik tazeleme */
+  XHR('GET', '/api/recommend?lang=' + S.lang + '&seed=' + seed, function (st, d) {
+    if (st !== 200 || !d.ok) {
+      setText(info, 'Öneriler alınamadı — ' + (d.error || '') + ' · OK: yeniden dene');
+      S.ready = false;
+      return;
+    }
+    S.list = d.items;
+    S.pos = -1;
+    S.focus = 0;
+    setText(info, '');
+    renderGrid(grid, d.items, function (idx) { startSong(idx); });
+    focusCard(grid, 0, $('homeScroll'));
+    S.ready = true;
+  });
+}
+
+function setLang(lang) {
+  var changed = S.lang !== lang;
+  S.lang = lang;
+  var bTr = $('langTr'), bEn = $('langEn');
+  bTr.className = 'langbtn' + (lang === 'tr' ? ' on' : '');
+  bEn.className = 'langbtn' + (lang === 'en' ? ' on' : '');
+  if (changed) { loadHome(); }
+}
+
+/* ---------------- arama ---------------- */
+
+var KB_ROWS = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', 'Ü'],
+  ['SPC', 'DEL', 'CLR', 'SRC', 'CLOSE']
+];
+var KB_FLAT = [];
+var kbRowStart = [];
+(function () {
+  var n = 0;
+  for (var r = 0; r < KB_ROWS.length; r++) {
+    kbRowStart.push(n);
+    for (var c = 0; c < KB_ROWS[r].length; c++) {
+      KB_FLAT.push({ key: KB_ROWS[r][c], row: r, col: c });
+      n++;
+    }
+  }
+})();
+
+function buildKeyboard() {
+  var kb = $('kb');
+  clearGrid(kb);
+  for (var r = 0; r < KB_ROWS.length; r++) {
+    var row = document.createElement('div');
+    row.className = 'kb-row';
+    var x = 0;
+    for (var c = 0; c < KB_ROWS[r].length; c++) {
+      var b = document.createElement('div');
+      var k = KB_ROWS[r][c];
+      b.className = 'kb-key' + (k.length > 1 ? ' kb-wide' : '');
+      b.id = 'kbk-' + r + '-' + c;
+      b.style.left = x + 'px';
+      x += (k.length > 1 ? 118 : 50) + 8;
+      var label = k;
+      if (k === 'SPC') { label = 'Boşluk'; }
+      else if (k === 'DEL') { label = '⌫ Sil'; }
+      else if (k === 'CLR') { label = 'Temizle'; }
+      else if (k === 'SRC') { label = 'ARA'; }
+      else if (k === 'CLOSE') { label = 'Kapat'; }
+      b.appendChild(document.createTextNode(label));
+      b.onclick = (function (kk) {
+        return function () { pressKey(kk); };
+      })(k);
+      row.appendChild(b);
+    }
+    kb.appendChild(row);
+  }
+}
+
+function pressKey(k) {
+  if (k === 'SPC') { S.query += ' '; }
+  else if (k === 'DEL') { S.query = S.query.slice(0, -1); }
+  else if (k === 'CLR') { S.query = ''; }
+  else if (k === 'SRC') { doSearch(); return; }
+  else if (k === 'CLOSE') { closeSearch(); return; }
+  else { S.query += k; }
+  updateQueryBox();
+}
+
+function updateQueryBox() {
+  var q = $('query');
+  setText(q, S.query || '…');
+}
+
+function doSearch() {
+  var q = S.query.replace(/^\s+|\s+$/g, '');
+  if (!q) { toast('Önce bir şey yazın'); return; }
+  S.searching = true;
+  var res = $('searchGrid');
+  clearGrid(res);
+  var info = $('searchInfo');
+  setText(info, '"' + q + '" aranıyor…');
+  XHR('GET', '/api/search?q=' + encodeURIComponent(q) + '&lang=' + S.lang, function (st, d) {
+    S.searching = false;
+    if (st !== 200 || !d.ok) {
+      setText(info, 'Arama başarısız — ' + (d.error || ''));
+      return;
+    }
+    S.list = d.items;
+    S.pos = -1;
+    S.focus = 0;
+    setText(info, d.items.length + ' sonuç — OK ile çal');
+    renderGrid(res, d.items, function (idx) { startSong(idx); });
+    focusCard(res, 0, $('searchScroll'));
+    S.kbFocus = -1; /* sonuç odaklı */
+  });
+}
+
+function openSearch() {
+  showView('search');
+  S.kbFocus = 0;
+  focusKb(0);
+  updateQueryBox();
+}
+
+function closeSearch() {
+  showView('home');
+  S.kbFocus = -1;
+  loadHome();
+}
+
+function focusKb(idx) {
+  if (idx < 0) { idx = 0; }
+  if (idx > KB_FLAT.length - 1) { idx = KB_FLAT.length - 1; }
+  var last = S.kbFocus;
+  S.kbFocus = idx;
+  var el = $('kbk-' + KB_FLAT[idx].row + '-' + KB_FLAT[idx].col);
+  /* temizle */
+  for (var i = 0; i < KB_FLAT.length; i++) {
+    var e = $('kbk-' + KB_FLAT[i].row + '-' + KB_FLAT[i].col);
+    if (e) { e.className = e.className.replace(' focused', ''); }
+  }
+  if (el) { el.className = el.className + ' focused'; }
+}
+
+/* ---------------- oynatıcı ---------------- */
+
+function startSong(idx) {
+  S.pos = idx;
+  var item = S.list[idx];
+  if (!item) { return; }
+  S.cur = null;
+  S.streamIdx = 0;
+  showView('player');
+  var pi = $('pinfo');
+  setText(pi, 'Çözümleniyor…');
+  setText($('ptitle'), item.title);
+  setText($('partist'), item.artist);
+  $('pcover').src = '/api/cover/' + item.id + '/hq';
+  $('pcur').style.width = '0%';
+  $('pbuf').style.width = '0%';
+  setText($('ptime'), '00:00');
+  setText($('pdur'), '00:00');
+  stopPlayback();
+
+  XHR('GET', '/api/resolve/' + item.id, function (st, d) {
+    if (st !== 200 || !d.ok) {
+      songFailed((d && d.error) || 'çözümleme başarısız');
+      return;
+    }
+    S.cur = d;
+    if (d.title) { setText($('ptitle'), d.title); }
+    if (d.artist) { setText($('partist'), d.artist); }
+    applyStream(0, true);
+  });
+}
+
+function songFailed(msg) {
+  S.errs++;
+  toast('Atlandı: ' + msg, 2200);
+  if (S.errs < 3 && S.pos < S.list.length - 1) {
+    setText($('pinfo'), 'Kaynak sorunu — sonraki şarkı deneniyor…');
+    setTimeout(function () { startSong(S.pos + 1); }, 900);
+  } else {
+    setText($('pinfo'), 'Kaynak sorunu — OK: yeniden dene · Geri: liste');
+  }
+}
+
+function audioStreamIdx(kind) {
+  if (!S.cur) { return -1; }
+  for (var i = 0; i < S.cur.streams.length; i++) {
+    if (S.cur.streams[i].kind === kind) { return i; }
+  }
+  return -1;
+}
+
+function applyStream(idx, autoplay) {
+  if (!S.cur || !S.cur.streams[idx]) { return; }
+  S.streamIdx = idx;
+  var st = S.cur.streams[idx];
+  var u = absUrl(st.url);
+  var info = $('pinfo');
+  setText(info, 'Yükleniyor… (' + (st.kind === 'video' ? 'görüntülü yedek' : 'ses') + ')');
+
+  if (PLAYER_MODE === 'sef' && S.sef) {
+    try { S.sef.Stop(); } catch (e) {}
+    S.sefDurMs = 0;
+    S.sefPosMs = 0;
+    S.sefPaused = false;
+    S.useSef = true;
+    try {
+      S.sef.Play(u);
+      setText(info, '');
+      return;
+    } catch (e2) {
+      S.useSef = false;
+      /* <audio> yoluna düş */
+    }
+  }
+
+  var au = $('audio');
+  try {
+    au.pause();
+    au.src = u;
+    au.load();
+    if (autoplay) { au.play(); }
+  } catch (e3) {}
+  setText(info, '');
+}
+
+function stopPlayback() {
+  if (S.sef && S.useSef) {
+    try { S.sef.Stop(); } catch (e) {}
+    S.useSef = false;
+  }
+  var au = $('audio');
+  try { au.pause(); au.removeAttribute('src'); au.load(); } catch (e2) {}
+}
+
+function setPlayLabel(playing) {
+  setText($('pPlay'), playing ? 'Duraklat' : 'Oynat');
+}
+
+function togglePause() {
+  if (PLAYER_MODE === 'sef' && S.useSef && S.sef) {
+    if (S.sefPaused) {
+      try { S.sef.Resume(); S.sefPaused = false; setPlayLabel(true); } catch (e) {}
+    } else {
+      try { S.sef.Pause(); S.sefPaused = true; setPlayLabel(false); } catch (e2) {}
+    }
+    return;
+  }
+  var au = $('audio');
+  if (au.paused) { try { au.play(); setPlayLabel(true); } catch (e3) {} }
+  else { try { au.pause(); setPlayLabel(false); } catch (e4) {} }
+}
+
+function seekBy(delta) {
+  if (PLAYER_MODE === 'sef' && S.useSef && S.sef) {
+    try {
+      if (delta >= 0) { S.sef.JumpForward(delta); }
+      else { S.sef.JumpBackward(-delta); }
+    } catch (e) {}
+    return;
+  }
+  var au = $('audio');
+  if (!au.duration || !isFinite(au.duration)) { return; }
+  var t = au.currentTime + delta;
+  if (t < 0) { t = 0; }
+  if (t > au.duration - 1) { t = au.duration - 1; }
+  try { au.currentTime = t; } catch (e2) {}
+}
+
+function nextSong() {
+  if (S.pos < S.list.length - 1) { startSong(S.pos + 1); }
+  else { toast('Liste sonu'); }
+}
+
+function prevSong() {
+  if (S.pos > 0) { startSong(S.pos - 1); }
+  else { startSong(0); }
+}
+
+function closePlayer() {
+  stopPlayback();
+  showView('home');
+}
+
+/* ---------------- SEF (widget modu) ---------------- */
+
+function initSef() {
+  if (PLAYER_MODE !== 'sef') { return; }
+  try {
+    var sef = document.getElementById('pluginPlayer');
+    if (sef && typeof sef.Play === 'function') {
+      S.sef = sef;
+      try { sef.OnCurrentPlayTime = 'OMSefTime'; } catch (e) {}
+      try { sef.OnBufferingStart = 'OMSefBufStart'; } catch (e1) {}
+      try { sef.OnBufferingProgress = 'OMSefBufProgress'; } catch (e2) {}
+      try { sef.OnBufferingComplete = 'OMSefBufComplete'; } catch (e3) {}
+      try { sef.OnStreamInfoReady = 'OMSefInfoReady'; } catch (e4) {}
+      try { sef.OnRenderingComplete = 'OMSefComplete'; } catch (e5) {}
+      try { sef.OnStreamNotFound = 'OMSefError'; } catch (e6) {}
+      try { sef.OnConnectionFailed = 'OMSefError'; } catch (e7) {}
+      try { sef.OnNetworkDisconnected = 'OMSefError'; } catch (e8) {}
+      try { sef.OnRenderError = 'OMSefError'; } catch (e9) {}
+      try { sef.OnAuthenticationFailed = 'OMSefError'; } catch (e10) {}
+    }
+  } catch (e11) {}
+}
+
+window.OMSefTime = function (ms) {
+  S.errs = 0;
+  S.sefPosMs = parseInt(ms, 10) || 0;
+  var d = S.sefDurMs;
+  if (d > 0) {
+    setText($('ptime'), fmtSec(S.sefPosMs / 1000));
+    $('pcur').style.width = Math.min(100, (S.sefPosMs / d) * 100) + '%';
+  }
+  S.sefPaused = false;
+};
+window.OMSefBufStart = function () {
+  setText($('pinfo'), 'Tamponlanıyor…');
+};
+window.OMSefBufProgress = function (p) {
+  setText($('pinfo'), 'Tamponlanıyor… %' + (parseInt(p, 10) || 0));
+};
+window.OMSefBufComplete = function () {
+  setText($('pinfo'), '');
+};
+window.OMSefInfoReady = function () {
+  var d = 0;
+  try { d = parseInt(S.sef.GetDuration(), 10) || 0; } catch (e) {}
+  if (d > 0 && d < 100000) { d = d * 1000; } /* bazı modeller sn döndürür */
+  S.sefDurMs = d;
+  if (d > 0) {
+    setText($('pdur'), fmtSec(d / 1000));
+  }
+};
+window.OMSefComplete = function () {
+  S.sefPaused = true;
+  nextSong();
+};
+window.OMSefError = function () {
+  if (S.view !== 'player') { return; }
+  /* ses SEF'te çalmadıysa görüntülü yedeğe geç */
+  var vIdx = audioStreamIdx('video');
+  if (S.streamIdx !== vIdx && vIdx >= 0) {
+    applyStream(vIdx, true);
+    return;
+  }
+  songFailed('SEF kaynak hatası');
+};
+
+/* ---------------- audio etiketi olayları ---------------- */
+
+function bindAudio() {
+  var au = $('audio');
+  au.addEventListener('timeupdate', function () {
+    if (S.sef && S.useSef) { return; }
+    setText($('ptime'), fmtSec(au.currentTime));
+    if (au.duration && isFinite(au.duration)) {
+      $('pcur').style.width = Math.min(100, (au.currentTime / au.duration) * 100) + '%';
+      setText($('pdur'), fmtSec(au.duration));
+    }
+  });
+  au.addEventListener('progress', function () {
+    try {
+      if (au.buffered && au.buffered.length && au.duration) {
+        $('pbuf').style.width = Math.min(100, (au.buffered.end(au.buffered.length - 1) / au.duration) * 100) + '%';
+      }
+    } catch (e) {}
+  });
+  au.addEventListener('ended', function () { nextSong(); });
+  au.addEventListener('playing', function () { S.errs = 0; setPlayLabel(true); });
+  au.addEventListener('pause', function () { setPlayLabel(false); });
+  au.addEventListener('error', function () {
+    if (S.view !== 'player') { return; }
+    if (PLAYER_MODE === 'sef') { songFailed('Ses kaynağı açılamadı'); }
+    else {
+      /* site: görüntülü yedek yok — hatayı bildir */
+      songFailed('Ses kaynağı açılamadı');
+    }
+  });
+}
+
+/* ---------------- tuş yönetimi ---------------- */
+
+function keyOf(code) {
+  switch (code) {
+    case 37: case 29461: return 'left';
+    case 38: case 29462: return 'up';
+    case 39: case 29459: return 'right';
+    case 40: case 29460: return 'down';
+    case 13: case 29443: return 'ok';
+    case 8: case 27: case 88: case 461: case 10009: case 10135: return 'back';
+    case 403: return 'red';
+    case 404: return 'green';
+    case 405: case 457: return 'yellow';
+    case 406: return 'blue';
+    case 415: case 71: return 'play';
+    case 19: case 72: return 'pause';
+    default: return '';
+  }
+}
+
+function onKey(e) {
+  var code = e.keyCode || 0;
+  var k = keyOf(code);
+
+  /* fiziksel klavye: arama görünümünde yazım */
+  if (S.view === 'search' && !k) {
+    if (code === 8) { S.query = S.query.slice(0, -1); updateQueryBox(); return; }
+    if (code === 13) { doSearch(); return; }
+    if (code >= 65 && code <= 90) {
+      var ch = String.fromCharCode(code);
+      S.query += e.shiftKey ? ch : ch.toLowerCase();
+      updateQueryBox();
+      return;
+    }
+    if (code === 32) { S.query += ' '; updateQueryBox(); return; }
+    if (code >= 48 && code <= 57) { S.query += String.fromCharCode(code); updateQueryBox(); return; }
+  }
+
+  if (k === 'back') {
+    if (S.view === 'player') { closePlayer(); }
+    else if (S.view === 'search') { closeSearch(); }
+    return;
+  }
+  if (k === 'blue') { openSearch(); return; }
+  if (k === 'yellow') { toggleHelp(); return; }
+  if (k === 'red') { if (S.view === 'player') { nextSong(); } return; }
+
+  if (S.view === 'home') {
+    if (k === 'left') { focusCard($('homeGrid'), S.focus - 1, $('homeScroll')); }
+    else if (k === 'right') { focusCard($('homeGrid'), S.focus + 1, $('homeScroll')); }
+    else if (k === 'up') { focusCard($('homeGrid'), S.focus - COLS, $('homeScroll')); }
+    else if (k === 'down') { focusCard($('homeGrid'), S.focus + COLS, $('homeScroll')); }
+    else if (k === 'ok') {
+      if (!S.ready) { loadHome(); }
+      else if (S.list.length) { startSong(S.focus); }
+    }
+  } else if (S.view === 'search') {
+    if (S.kbFocus >= 0) {
+      var it = KB_FLAT[S.kbFocus];
+      if (k === 'left') { focusKb((it.row) + '-' === '' ? 0 : sameRowIdx(it, -1)); }
+      else if (k === 'right') { focusKb(sameRowIdx(it, 1)); }
+      else if (k === 'up') { focusKb(prevRowIdx(it)); }
+      else if (k === 'down') { focusKb(nextRowIdx(it)); }
+      else if (k === 'ok') { pressKey(it.key); }
+    } else {
+      if (k === 'left') { focusCard($('searchGrid'), S.focus - 1, $('searchScroll')); }
+      else if (k === 'right') { focusCard($('searchGrid'), S.focus + 1, $('searchScroll')); }
+      else if (k === 'up') { focusCard($('searchGrid'), S.focus - COLS, $('searchScroll')); }
+      else if (k === 'down') { focusCard($('searchGrid'), S.focus + COLS, $('searchScroll')); }
+      else if (k === 'ok') { if (S.list.length) { startSong(S.focus); } }
+    }
+  } else if (S.view === 'player') {
+    if (k === 'ok' || k === 'play' || k === 'pause') { togglePause(); }
+    else if (k === 'left') { seekBy(-10); }
+    else if (k === 'right') { seekBy(10); }
+    else if (k === 'up') { nextSong(); }
+    else if (k === 'down') { prevSong(); }
+  }
+  if (k) { e.preventDefault(); }
+}
+
+function sameRowIdx(it, dir) {
+  var row = KB_ROWS[it.row];
+  var col = it.col + dir;
+  if (col < 0) { col = row.length - 1; }
+  if (col > row.length - 1) { col = 0; }
+  return kbRowStart[it.row] + col;
+}
+function prevRowIdx(it) {
+  var r = it.row - 1;
+  if (r < 0) { r = KB_ROWS.length - 1; }
+  var col = it.col;
+  if (col > KB_ROWS[r].length - 1) { col = KB_ROWS[r].length - 1; }
+  return kbRowStart[r] + col;
+}
+function nextRowIdx(it) {
+  var r = it.row + 1;
+  if (r > KB_ROWS.length - 1) { r = 0; }
+  var col = it.col;
+  if (col > KB_ROWS[r].length - 1) { col = KB_ROWS[r].length - 1; }
+  return kbRowStart[r] + col;
+}
+
+/* ---------------- yardım ---------------- */
+
+function toggleHelp() {
+  var h = $('help');
+  if (h.style.display === 'block') { hide(h); }
+  else { show(h); }
+}
+
+/* ---------------- saat ---------------- */
+
+function tickClock() {
+  var d = new Date();
+  var t = (d.getHours() < 10 ? '0' + d.getHours() : d.getHours()) + ':' +
+    (d.getMinutes() < 10 ? '0' + d.getMinutes() : d.getMinutes());
+  setText($('clock'), t);
+}
+
+/* ---------------- başlat ---------------- */
+
+function init() {
+  fitStage();
+  buildKeyboard();
+  bindAudio();
+  initSef();
+  setLang(S.lang);
+  loadHome();
+  showView('home');
+  tickClock();
+  setInterval(tickClock, 30000);
+  window.onresize = fitStage;
+  document.onkeydown = onKey;
+  $('langTr').onclick = function () { setLang('tr'); };
+  $('langEn').onclick = function () { setLang('en'); };
+  $('searchBtn').onclick = function () { openSearch(); };
+  $('pClose').onclick = function () { closePlayer(); };
+  $('pPrev').onclick = function () { prevSong(); };
+  $('pNext').onclick = function () { nextSong(); };
+  $('pPlay').onclick = function () { togglePause(); };
+  var pb = $('pbar');
+  pb.onclick = function (ev) {
+    var au = $('audio');
+    if (!au.duration) { return; }
+    var r = pb.getBoundingClientRect ? pb.getBoundingClientRect() : null;
+    if (!r || !r.width) { return; }
+    var x = (ev.clientX - r.left) / (r.width / (window.innerWidth / document.documentElement.clientWidth || 1));
+    /* ölçekli sahnede koordinat düzeltmesi basitleştirilmiş — oran yaklaşık */
+    try { au.currentTime = Math.max(0, Math.min(au.duration, x * au.duration)); } catch (e) {}
+  };
+  $('helpClose').onclick = function () { hide($('help')); };
+}
+
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+  init();
+} else {
+  document.onreadystatechange = function () {
+    if (document.readyState === 'interactive' || document.readyState === 'complete') {
+      init();
+      document.onreadystatechange = null;
+    }
+  };
+}
+
+</script>
+</body>
+</html>
