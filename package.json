@@ -8,5 +8,8 @@
     "dev": "node test/server.js 8787",
     "deploy": "wrangler deploy",
     "test": "node test/engine_test.js"
+  },
+  "dependencies": {
+    "des.js": "^1.1.0"
   }
 }

@@ -12,19 +12,22 @@ var tpl = fs.readFileSync(path.join(ROOT, 'src', 'index.template.html'), 'utf8')
 var css = fs.readFileSync(path.join(ROOT, 'src', 'style.css'), 'utf8');
 var js = fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8');
 
-function build(mode, sefObject) {
+function build(mode, sefObject, base) {
   var out = tpl
     .replace('{{CSS}}', css)
     .replace('{{JS}}', js)
     .replace(/'\{\{MODE\}\}'/g, "'" + mode + "'")
+    .replace(/'\{\{BASE\}\}'/g, "'" + base + "'")
     .replace('{{SEFOBJECT}}', sefObject ? '<object id="pluginPlayer" border="0" classid="clsid:SAMSUNG-INFOLINK-PLAYER"></object>' : '');
   return out;
 }
 
-var site = build('audio', false);
+var site = build('audio', false, '');
 fs.writeFileSync(path.join(ROOT, 'public', 'index.html'), site);
 
-var widget = build('sef', true);
+/* widget TV'den http ile bağlanır (eski Orsay tarayıcıları https açamaz) */
+var WIDGET_BASE = 'http://orsaymusic.akcayemircan-56.workers.dev';
+var widget = build('sef', true, WIDGET_BASE);
 fs.writeFileSync(path.join(ROOT, 'samsung-widget', 'index.html'), widget);
 
 console.log('public/index.html: ' + site.length + ' bayt');

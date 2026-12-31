@@ -3,6 +3,10 @@
  * Tüm metinler Türkçe; dil seçimi yalnız öneri/arama içeriğini etkiler.
  */
 var PLAYER_MODE = '{{MODE}}';
+/* API kök: site için boş (aynı origin), widget için mutlak http adresi */
+var BASE = '{{BASE}}';
+
+function apiUrl(path) { return BASE + path; }
 
 var S = {
   view: 'home',          /* home | search | player */
@@ -67,6 +71,7 @@ function fmtSec(s) {
 
 function absUrl(u) {
   if (u.indexOf('http') === 0) { return u; }
+  if (BASE) { return BASE + u; }
   return location.protocol + '//' + location.host + u;
 }
 
@@ -128,7 +133,7 @@ function makeCard(item, idx, onClick) {
 
   var img = document.createElement('img');
   img.className = 'card-img';
-  img.src = item.thumb;
+  img.src = BASE + item.thumb;
   img.alt = '';
   d.appendChild(img);
 
@@ -182,7 +187,7 @@ function loadHome() {
   setText(info, 'Öneriler yükleniyor…');
 
   var seed = Math.floor(Date.now() / 21600000); /* 6 saatlik tazeleme */
-  XHR('GET', '/api/recommend?lang=' + S.lang + '&seed=' + seed, function (st, d) {
+  XHR('GET', apiUrl('/api/recommend?lang=' + S.lang + '&seed=' + seed), function (st, d) {
     if (st !== 200 || !d.ok) {
       setText(info, 'Öneriler alınamadı — ' + (d.error || '') + ' · OK: yeniden dene');
       S.ready = false;
@@ -282,7 +287,7 @@ function doSearch() {
   clearGrid(res);
   var info = $('searchInfo');
   setText(info, '"' + q + '" aranıyor…');
-  XHR('GET', '/api/search?q=' + encodeURIComponent(q) + '&lang=' + S.lang, function (st, d) {
+  XHR('GET', apiUrl('/api/search?q=' + encodeURIComponent(q) + '&lang=' + S.lang), function (st, d) {
     S.searching = false;
     if (st !== 200 || !d.ok) {
       setText(info, 'Arama başarısız — ' + (d.error || ''));
@@ -340,14 +345,14 @@ function startSong(idx) {
   setText(pi, 'Çözümleniyor…');
   setText($('ptitle'), item.title);
   setText($('partist'), item.artist);
-  $('pcover').src = '/api/cover/' + item.id + '/hq';
+  $('pcover').src = BASE + '/api/cover/' + item.id + '/hq';
   $('pcur').style.width = '0%';
   $('pbuf').style.width = '0%';
   setText($('ptime'), '00:00');
   setText($('pdur'), '00:00');
   stopPlayback();
 
-  XHR('GET', '/api/resolve/' + item.id, function (st, d) {
+  XHR('GET', apiUrl('/api/resolve/' + item.id + '?t=' + encodeURIComponent(item.title) + '&a=' + encodeURIComponent(item.artist)), function (st, d) {
     if (st !== 200 || !d.ok) {
       /* çözümleme olasılıksal — aynı şarkıyı bir kez otomatik yeniden dene */
       if (!isRetry) {

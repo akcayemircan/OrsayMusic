@@ -110,6 +110,47 @@ function proxyStream(request, stream) {
   });
 }
 
+/* ---- JioSaavn kapak vekili ---- */
+
+function proxySaavnCover(request, sid) {
+  var c = cacheApi();
+  var producer = function () {
+    return E.saavnCover(sid).then(function (imgUrl) {
+      if (!imgUrl) { throw new Error('kapak yok'); }
+      return fetch(imgUrl, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36' }
+      });
+    }).then(function (up) {
+      if (!up.ok) { throw new Error('HTTP ' + up.status); }
+      return new Response(up.body, {
+        status: 200,
+        headers: {
+          'Content-Type': up.headers.get('content-type') || 'image/jpeg',
+          'Cache-Control': 'public, max-age=86400',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }).catch(function () {
+      var gif = Uint8Array.from([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0x21, 0xF9, 4, 1, 0, 0, 0, 0, 0x2C, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0, 0x3B]);
+      return new Response(gif, {
+        status: 200,
+        headers: { 'Content-Type': 'image/gif', 'Cache-Control': 'public, max-age=3600', 'Access-Control-Allow-Origin': '*' }
+      });
+    });
+  };
+  if (!c) { return producer(); }
+  return c.match(request).then(function (hit) {
+    if (hit) { return hit; }
+    return producer().then(function (res) {
+      try {
+        var cloned = new Response(res.clone().body, { status: 200, headers: res.headers });
+        setTimeout(function () { try { c.put(request, cloned); } catch (e) {} }, 0);
+      } catch (e2) {}
+      return res;
+    });
+  });
+}
+
 /* ---- kapak vekili ---- */
 
 function proxyCover(request, videoId, size) {
@@ -194,7 +235,8 @@ async function resolveShared(request, vid) {
       }
     } catch (e) {}
   }
-  var r = await E.resolve(vid);
+  var u = new URL(request.url);
+  var r = await E.resolve(vid, u.searchParams.get('t') || '', u.searchParams.get('a') || '');
   if (c && r && r.ok) {
     try {
       c.put(key, new Response(JSON.stringify(r), {
@@ -259,7 +301,7 @@ async function handle(request, env, ctx) {
 
     if (p.indexOf('/api/resolve/') === 0) {
       var vid = p.split('/').pop();
-      if (!/^[\w-]{6,20}$/.test(vid)) { return json({ ok: false, error: 'Geçersiz kimlik' }, 400); }
+      if (!/^(saavn:)?[\w-]{4,20}$/.test(vid)) { return json({ ok: false, error: 'Geçersiz kimlik' }, 400); }
       var o = originOf(request);
       var produceResolve = function () {
         return resolveShared(request, vid).then(function (r) {
@@ -310,7 +352,7 @@ async function handle(request, env, ctx) {
 
     if (p.indexOf('/api/stream/') === 0) {
       var svid = p.split('/').pop();
-      if (!/^[\w-]{6,20}$/.test(svid)) { return json({ ok: false, error: 'Geçersiz kimlik' }, 400); }
+      if (!/^(saavn:)?[\w-]{4,20}$/.test(svid)) { return json({ ok: false, error: 'Geçersiz kimlik' }, 400); }
       var rs = await resolveShared(request, svid);
       if (!rs.ok) { return json(rs, 502); }
       var wantItag = parseInt(q.get('itag') || '0', 10);
@@ -329,6 +371,13 @@ async function handle(request, env, ctx) {
     }
 
     if (p.indexOf('/api/cover/') === 0) {
+      var csegs = p.split('/').filter(function (x) { return x; });
+      var ccid = (csegs[2] || '').replace(/\.jpg$/, '');
+      if (ccid.indexOf('saavn:') === 0) {
+        var csid = ccid.slice(6).replace(/[^\w-]/g, '');
+        if (!csid) { return new Response('', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } }); }
+        return proxySaavnCover(request, csid);
+      }
       /* /api/cover/ID  |  /api/cover/ID.jpg  |  /api/cover/ID/hq */
       var segs = p.split('/').filter(function (x) { return x; });
       /* ['api','cover', ID, ('hq')?] */
@@ -376,7 +425,15 @@ async function handle(request, env, ctx) {
 
     /* --- statik --- */
     if (p === '/') { p = '/index.html'; }
-    return env.ASSETS.fetch(new Request(originOf(request) + p, { method: method }));
+    var assetRes = env.ASSETS.fetch(new Request(originOf(request) + p, { method: method }));
+    if (p === '/index.html') {
+      return assetRes.then(function (r) {
+        var h = new Headers(r.headers);
+        h.set('Cache-Control', 'no-cache, must-revalidate');
+        return new Response(r.body, { status: r.status, headers: h });
+      });
+    }
+    return assetRes;
   } catch (e) {
     return json({ ok: false, error: 'Sunucu hatası: ' + (e.message || e) }, 500);
   }
