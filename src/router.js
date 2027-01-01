@@ -79,7 +79,7 @@ function proxyStream(request, stream) {
   /* DASH-optimize googlevideo URL'leri yalnız KAPALI aralıklara cevap
    * verir; açık uçlu (bytes=X-) veya Range'siz istekler 403 yiyor.
    * Oynatıcıların rahat çalışması için her isteği kapalı aralığa çevir. */
-  var CHUNK = 1024 * 1024;
+  var CHUNK = 104857600;
   if (!range) {
     range = 'bytes=0-' + (CHUNK - 1);
   } else {
@@ -307,6 +307,10 @@ async function handle(request, env, ctx) {
         return resolveShared(request, vid).then(function (r) {
           if (!r.ok) { return json(r, 502); }
           /* dış dünyaya yalnız vekil URL'leri aç */
+          function b64url(str) {
+            return btoa(unescape(encodeURIComponent(str)))
+              .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          }
           var out = {
             ok: true,
             id: r.id,
@@ -320,7 +324,8 @@ async function handle(request, env, ctx) {
                 kind: s.kind,
                 mime: s.mime,
                 bitrate: s.bitrate,
-                url: o + '/api/stream/' + r.id + '?itag=' + s.itag
+                url: o + '/api/stream/' + r.id + '?itag=' + s.itag +
+                     '&u=' + b64url(s.url) + '&ua=' + b64url(s.ua || '')
               };
             })
           };
@@ -353,6 +358,18 @@ async function handle(request, env, ctx) {
     if (p.indexOf('/api/stream/') === 0) {
       var svid = p.split('/').pop();
       if (!/^(saavn:)?[\w-]{4,20}$/.test(svid)) { return json({ ok: false, error: 'Geçersiz kimlik' }, 400); }
+      /* gömülü upstream adresi varsa yeniden çözümleme YOK */
+      var uParam = q.get('u');
+      if (uParam) {
+        var uaParam = q.get('ua') || '';
+        var upstreamUrl, upstreamUa;
+        try {
+          upstreamUrl = decodeURIComponent(escape(atob(uParam.replace(/-/g, '+').replace(/_/g, '/'))));
+          upstreamUa = uaParam ? decodeURIComponent(escape(atob(uaParam.replace(/-/g, '+').replace(/_/g, '/')))) : 'Mozilla/5.0';
+        } catch (e) { return json({ ok: false, error: 'bozuk akış adresi' }, 400); }
+        if (upstreamUrl.indexOf('http') !== 0) { return json({ ok: false, error: 'geçersiz akış' }, 400); }
+        return proxyStream(request, { url: upstreamUrl, ua: upstreamUa });
+      }
       var rs = await resolveShared(request, svid);
       if (!rs.ok) { return json(rs, 502); }
       var wantItag = parseInt(q.get('itag') || '0', 10);
